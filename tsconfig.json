@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "packages/core/**/*.ts",
+    "packages/core/**/*.vue",
+    "scripts/*/src/**/*.ts",
+    "scripts/*/src/**/*.vue"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/.build/**",
+    "scripts/*/data.js",
+    "scripts/*/fixture.mjs"
+  ]
+}

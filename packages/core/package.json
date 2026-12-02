@@ -1,0 +1,15 @@
+{
+  "name": "@hutolu/core",
+  "version": "0.0.0+1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@makoojs/core": "0.5.0",
+    "@makoojs/vue": "0.2.0",
+    "vue": "3.5.46",
+    "vuetify": "4.3.4"
+  }
+}

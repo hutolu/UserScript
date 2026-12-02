@@ -1,0 +1,633 @@
+@use './tokens' as t;
+
+/* ---------------------------------------------------------------------------
+   仅保留用户明确要求的特例：tooltip 反色、启动步骤条、列表选中竖条、
+   广告图展开容器、动效。
+   组件的外观（字号/间距/颜色/阴影/尺寸）一律使用 Vuetify 默认值，不再覆盖。
+   --------------------------------------------------------------------------- */
+
+/* Tooltip：面板内空间小，默认内边距与字号偏大；反色保证在明暗主题下都清晰。 */
+.htl-tooltip {
+  max-width: 240px;
+  padding: 6px 9px !important;
+  border-radius: 6px !important;
+  background: rgb(var(--v-theme-on-surface)) !important;
+  color: rgb(var(--v-theme-surface)) !important;
+  font-size: 11.5px;
+  line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(var(--v-shadow-color), var(--v-shadow-overlay-opacity));
+}
+
+/* 品牌图标集：brand:name 渲染的 img 填满 VIcon，跟随尺寸与圆角。 */
+.v-icon__brand {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+
+/* 启动页步骤条：直接用 VStepper（items + item.<n>），这里不再有自绘的 ol 样式。 */
+/* 列表项选中态 = 左侧竖条（用户明确要求；菜单项仍走 Vuetify 背景 + 「当前」胶囊）。
+   --htl-list-bar 由使用方覆盖：默认 primary（当前项）；整理页启用态用 success。
+   竖条用 inset box-shadow 画在行左缘，不占宽度、不引起重排。 */
+.htl-pick-list .v-list-item--active > .v-list-item__overlay {
+  opacity: 0 !important;
+}
+
+/* 保留 active 行的悬停反馈（悬停不是选中态）。 */
+.htl-pick-list .v-list-item--active:hover > .v-list-item__overlay {
+  opacity: calc(var(--v-hover-opacity) * var(--v-theme-overlay-multiplier)) !important;
+}
+
+.htl-pick-list .v-list-item--active {
+  box-shadow: inset 3px 0 0 var(--htl-list-bar, rgb(var(--v-theme-primary)));
+}
+
+.htl-pick-list--success {
+  --htl-list-bar: rgb(var(--v-theme-success));
+}
+
+/* 任务进度弹窗：VDialog 会强制 .v-card 纵向排布（特异性压过 d-flex 工具类），
+   这里恢复横向布局（左加载图标 + 右标题/停止 + 进度条）。 */
+.v-dialog > .v-overlay__content > .v-card.htl-task-card {
+  flex-direction: row;
+}
+
+/* 下拉菜单宽度 = 最长项的自适应宽度：列表项本身 nowrap，
+   max-content 让菜单不被激活器宽度牵制、也不随「当前」标记切换而跳动。 */
+.htl-menu-fit {
+  width: max-content;
+}
+
+/* 关于页操作按钮：正方形纯图标，悬停 / 键盘聚焦时横向展开显示标题。 */
+.v-btn.htl-icon-expand {
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 8px;
+}
+
+.v-btn.htl-icon-expand .htl-icon-expand__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.22s cubic-bezier(0.2, 0, 0, 1), margin-left 0.22s cubic-bezier(0.2, 0, 0, 1),
+    opacity 0.12s ease;
+}
+
+.v-btn.htl-icon-expand:hover .htl-icon-expand__label,
+.v-btn.htl-icon-expand:focus-visible .htl-icon-expand__label {
+  max-width: 160px;
+  margin-left: 6px;
+  opacity: 1;
+}
+
+/* 立即切换 / 立即更新：标题常显，不随悬停收起，避免用户不知道从哪里更新。 */
+.v-btn.htl-icon-expand.htl-icon-expand--stay .htl-icon-expand__label {
+  max-width: 160px;
+  margin-left: 6px;
+  opacity: 1;
+}
+
+/* 友情链接：小号芯片默认把图标缩到 13px，与 12px 文字对比显小、间距显松；
+   取满 16px 更接近官方示例的图标—文字比例，间距仍用 Vuetify 默认值。 */
+.htl-links .v-chip .v-icon {
+  --v-icon-size-multiplier: 1;
+}
+
+/* 许可证：整行标题即开关（原生 button，带 aria-expanded），箭头随展开旋转。
+   条目本身用 VList / VListItem，样式交给 Vuetify，不再自己排。 */
+.htl-credits__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.htl-credits__chevron {
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.htl-credits__chevron--open {
+  transform: rotate(180deg);
+}
+
+/* VList 自带上下留白；标题与列表之间的间距按标题行高补齐，避免展开时跳一下。 */
+.htl-credits__list {
+  margin-top: 4px;
+}
+
+/* 危险菜单项（删除）：默认红字；悬停/选中红底白字，压掉默认 overlay。 */
+.v-list-item.htl-item-danger {
+  color: rgb(var(--v-theme-error));
+}
+
+/* 列表标题允许换行（Vuetify 默认单行省略）：长文件名完整可读，不裁切。 */
+.htl-wrap-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 用户定（2026-11-28）：开始页许可要点表去掉表头下的默认分隔线。 */
+.htl-shell .htl-table-plain th {
+  border-bottom: 0;
+}
+
+.v-list-item.htl-item-danger > .v-list-item__overlay {
+  opacity: 0 !important;
+}
+
+.v-list-item.htl-item-danger:hover,
+.v-list-item.htl-item-danger.v-list-item--active {
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
+}
+
+/* ---------------------------------------------------------------------------
+   面板排版：按区域设定字号（用户明确要求「各个区域使用不同字号」）。
+   在 400px 面板内建立 顶栏标题 > 主标题/区块标题 > 正文 > 元信息 的层级；
+   只改字号 / 字重 / 行高 / 字距，不动颜色、间距与组件尺寸。
+   --------------------------------------------------------------------------- */
+.htl-shell {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 顶栏：标题 15/600，版本号 11 */
+.htl-shell .v-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.htl-shell .v-toolbar-title .text-caption {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* 标签栏：13px、无字距、min-width 归零；配合 VTabs[grow]，5 个标签在 400px 内均分不溢出 */
+.htl-shell .v-tab {
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* 卡片 / 弹层 */
+.htl-shell .v-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.htl-shell .v-card-subtitle {
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
+.htl-shell .v-card-text {
+  font-size: 13px;
+}
+
+/* 文本工具类：主标题 > 区块标题 > 正文 > 元信息 */
+.htl-shell .text-h6 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.htl-shell .text-subtitle-1 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.htl-shell .text-subtitle-2 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.htl-shell .text-body-1 {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.htl-shell .text-body-2 {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.htl-shell .text-caption {
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* 列表：标题 13/500，副标题 11.5 */
+.htl-shell .v-list-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.htl-shell .v-list-item-subtitle {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+/* 按钮、胶囊、输入（输入内文字与正文同级） */
+.htl-shell .v-btn {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.htl-shell .v-chip {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.htl-shell .v-field__input,
+.htl-shell .v-select__selection {
+  font-size: 13px;
+}
+
+/* 提示、空态、Toast */
+.htl-shell .v-alert,
+.htl-shell .v-alert__content,
+.htl-shell .v-alert-title,
+.htl-shell .v-snackbar {
+  font-size: 12.5px;
+}
+
+.htl-shell .v-empty-state__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.htl-shell .v-empty-state__text {
+  font-size: 12px;
+}
+
+/* 广告图展开：从底栏向上弹出（用户明确保留的自定义 UI）。 */
+.htl-ad {
+  position: relative;
+  width: 100%;
+}
+
+.ui-ad-media {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 20;
+  display: block;
+  max-height: calc(100vh - 160px);
+  max-height: calc(100dvh - 160px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgb(var(--v-theme-surface));
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  cursor: pointer;
+}
+
+.ui-ad-media::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-ad-footer {
+  cursor: pointer;
+}
+
+.ui-ad-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+/* 页面填满滚动区；FAB 用 sticky 留在可视底部，避免 fixed 逃出抽屉或 absolute 随列表滚走。 */
+/* 页面根：普通文档流（body 整体滚动），min-height 只为让 FAB 在内容短时贴底。 */
+.htl-page-fill {
+  min-height: 100%;
+}
+
+/* 吸顶头：body 顶部无内边距（PanelShell 用 px-3 pb-3），sticky 粘在滚动区最顶缘，
+   上方没有任何透明条带，内容不可能从固定块上方透出。
+   头块自带的 12px 顶部留白与 padding-bottom 都由它自己的背景涂实；
+   padding-bottom + 负 margin-bottom 把页根的 gap 盖进背景，缝隙里也不会露出滚动内容。 */
+.htl-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: rgb(var(--v-theme-surface));
+  padding: 12px 0 var(--htl-sticky-gap, 8px);
+  margin-bottom: calc(-1 * var(--htl-sticky-gap, 8px));
+}
+
+/* 用户定（2026-11-28）：加速页控制行两件控件 36px 等高——模式胶囊保持自然高度、只横向加宽；
+   过滤输入框从密度默认 40px 压扁到 36px。.v-field 的高度是 Vuetify 密度规则写死的显式值，
+   变量无效，只能层级覆盖（未分层样式压过 vuetify 分层样式）。 */
+.htl-shell .htl-field-36,
+.htl-shell .htl-field-36 .v-field {
+  height: 36px;
+}
+
+/* 手机等窄屏：面板宽度已是 min(400px,100vw)，但 VDialog 的固定宽度（如任务弹窗 340px）
+   在 320px 屏上会溢出面板被裁切；contained 弹层一律限制在面板宽度内。 */
+.htl-shell .v-overlay--contained > .v-overlay__content {
+  max-width: 100%;
+}
+
+.htl-fab-layer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  pointer-events: none;
+}
+
+/* VFab 根默认 flex:1 1 auto，会撑满整行；收成按钮宽度后菜单才会锚在按钮上。 */
+.htl-fab-layer > .v-fab {
+  flex: none;
+}
+
+/* 官方 VApp 骨架的 400px 虚拟视口：宽度 = min(400px, 100%)。
+   fixed 元素的百分比相对初始包含块（不含滚动条），窄窗口/手机上正好等于屏幕可用宽度，
+   不会像 100vw 那样把经典滚动条的宽度算进去导致面板左侧被裁出屏幕。
+   禁止 transform / filter / contain，否则 Vuetify fixed 浮层的包含块会从视口变成这里。 */
+.htl-shell {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100%);
+  background: rgb(var(--v-theme-surface));
+  pointer-events: auto;
+}
+
+.htl-shell > .v-application {
+  width: 100%;
+  height: 100%;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.htl-shell .v-application__wrap {
+  height: 100%;
+  min-height: 100%;
+}
+
+.htl-shell .v-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.htl-shell .htl-panel-body {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.htl-panel-enter-active,
+.htl-panel-leave-active {
+  transition: right t.$dur-base cubic-bezier(.4, 0, .2, 1);
+}
+
+.htl-panel-enter-from,
+.htl-panel-leave-to {
+  right: -400px;
+}
+
+/* Tab 页面切换：淡入 + 纵向微位移（用 Y 避免横向滚动条）。 */
+.htl-page-enter-active,
+.htl-page-leave-active {
+  transition: opacity t.$dur-fast ease, transform t.$dur-fast ease;
+}
+
+.htl-page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.htl-page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* 列表增删：入场/离场淡入淡出 + 位移动画（不做 position:absolute，避免行高塌陷）。 */
+.htl-list-move,
+.htl-list-enter-active,
+.htl-list-leave-active {
+  transition: transform t.$dur-base ease, opacity t.$dur-base ease;
+}
+
+.htl-list-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.htl-list-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+/* 主题切换：给宿主加 .htl-theme-switching 后颜色 240ms 渐变。 */
+:host(.htl-theme-switching) .v-application,
+:host(.htl-theme-switching) .v-sheet,
+:host(.htl-theme-switching) .v-toolbar,
+:host(.htl-theme-switching) .v-footer,
+:host(.htl-theme-switching) .v-tabs,
+:host(.htl-theme-switching) .v-card,
+:host(.htl-theme-switching) .v-btn,
+:host(.htl-theme-switching) .v-chip {
+  transition: background-color t.$dur-slow ease, color t.$dur-slow ease, border-color t.$dur-slow ease;
+}
+
+@keyframes htl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.htl-spin {
+  animation: htl-spin 1s linear infinite;
+}
+
+/* 行内测速加载：轻量 CSS 圆环（只走 transform 旋转），比逐行挂载 SVG 组件便宜得多。 */
+.htl-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: htl-spin 0.9s linear infinite;
+}
+
+/* 圆环加载平滑化：Vuetify 不确定态还叠加 stroke-dasharray 描边动画（逐帧重绘、
+   影子根里发卡），去掉后只保留 transform 旋转，视觉形状不变、帧率大幅提升。 */
+.v-progress-circular--indeterminate > svg {
+  transition: none;
+}
+
+.v-progress-circular--indeterminate .v-progress-circular__overlay {
+  animation: progress-circular-rotate 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htl-page-enter-active,
+  .htl-page-leave-active,
+  .htl-list-move,
+  .htl-list-enter-active,
+  .htl-list-leave-active,
+  .htl-panel-enter-active,
+  .htl-panel-leave-active,
+  .expand-transition-enter-active,
+  .expand-transition-leave-active,
+  .expand-transition-move,
+  .fade-transition-enter-active,
+  .fade-transition-leave-active,
+  .fade-transition-move,
+  .htl-spin,
+  .v-progress-circular--indeterminate > svg,
+  .v-progress-circular--indeterminate .v-progress-circular__overlay,
+  :host(.htl-theme-switching) .v-application,
+  :host(.htl-theme-switching) .v-sheet,
+  :host(.htl-theme-switching) .v-toolbar,
+  :host(.htl-theme-switching) .v-footer,
+  :host(.htl-theme-switching) .v-tabs,
+  :host(.htl-theme-switching) .v-card,
+  :host(.htl-theme-switching) .v-btn,
+  :host(.htl-theme-switching) .v-chip {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 开始页（2026-11-30 定稿）：整页只有「步骤头 / 内容 / 底部操作」三段，
+   不用卡片、不用边框、不用圆角、不用分隔线（表格天然的行线除外）。 */
+.htl-shell .htl-gate-steps.v-sheet {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+
+/* 步骤头始终在页面最顶端：内容滚动时吸顶，靠底色挡住下方内容（不加阴影/描边）。 */
+.htl-shell .htl-gate-steps .v-stepper-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-shadow: none;
+  background: rgb(var(--v-theme-surface));
+  --v-elevation-overlay: transparent;
+  overflow: visible;
+  padding: 2px 4px;
+}
+
+/* 步骤项没有底纹：Vuetify 给选中项加的 activated overlay 会被看成一块卡片。 */
+.htl-shell .htl-gate-steps .v-stepper-item__overlay {
+  opacity: 0 !important;
+}
+
+/* 三格等分：alt-labels 默认 175px 固定宽度会撑出横向滚动条。 */
+.htl-shell .htl-gate-steps .v-stepper-item,
+.htl-shell .htl-gate-steps .v-stepper--alt-labels .v-stepper-item {
+  flex: 1 1 0;
+  flex-basis: 0;
+  min-width: 0;
+  padding: 10px 4px;
+}
+
+.htl-shell .htl-gate-steps .v-stepper-item__avatar {
+  margin-bottom: 6px;
+  margin-inline-end: 0;
+}
+
+.htl-shell .htl-gate-steps .v-stepper-item__title {
+  line-height: 1.2;
+}
+
+.htl-shell .htl-gate-steps .v-stepper-item__subtitle {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* 当前步：主色实心圆点；已完成：浅主色 + 对勾，可点击回退。 */
+.htl-shell .htl-gate-steps .v-stepper-item--selected .v-stepper-item__avatar.v-avatar {
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+}
+
+.htl-shell .htl-gate-steps .v-stepper-item--complete .v-stepper-item__avatar.v-avatar {
+  background: rgba(var(--v-theme-primary), 0.14);
+  color: rgb(var(--v-theme-primary));
+}
+
+.htl-shell .htl-gate-steps .htl-step-past {
+  cursor: pointer;
+}
+
+.htl-shell .htl-gate-steps .htl-step-past .v-stepper-item__title {
+  color: rgb(var(--v-theme-primary));
+}
+
+.htl-shell .htl-gate-steps .v-stepper-window {
+  margin: 0;
+}
+
+/* 许可证折叠头：纯文本行，无边框、无底色、整行可点。 */
+.htl-shell .htl-gate-fold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 内容段与底部操作段都只是留白排布，没有任何外框。 */
+.htl-shell .htl-gate-body {
+  padding: 12px 0 0;
+}
+
+.htl-shell .htl-gate-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+
+/* 标题是程序化聚焦点，不画聚焦框。 */
+.htl-shell .htl-gate h2:focus {
+  outline: none;
+}

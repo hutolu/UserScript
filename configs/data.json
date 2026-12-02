@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "update": "2026-11-24",
+  "passcode": {
+    "enable": true,
+    "crc32": [
+      "DA5E9E63",
+      "B7CCAAF4"
+    ],
+    "obtain": [
+      "如果没有授权码，可尝试输入 **HUTOLU** 后继续操作。",
+      "感谢您的信任与支持，如果好用还请多多宣传。"
+    ]
+  },
+  "ads": [
+    {
+      "tag": "会员",
+      "text": "热门会员折扣价直充(5分钟到账)",
+      "href": "https://kurl04.cn/t9bxJb"
+    },
+    {
+      "tag": "打赏",
+      "text": "喜欢这个脚本吗？打赏作者",
+      "href": "@donate"
+    },
+    {
+      "tag": "AI",
+      "text": "WorkBuddy 我帮你，全能办公好搭子",
+      "image": "https://file.hovthen.com/config/cn.hutianliang.userscript/workbuddy-invite-poster.webp",
+      "href": "https://www.workbuddy.cn/events/invite?inviteCode=juotb3dro"
+    },
+    {
+      "tag": "TRAE AI",
+      "text": "全新双端融合，一个窗口解锁全新可能",
+      "href": "https://www.trae.cn/events/code-fission/KLRVADFUSRAA?utm_source=copy_link&utm_medium=code_fission"
+    },
+    {
+      "tag": "腾讯云",
+      "text": "2核2G30M 硅谷服务器仅需99元/年",
+      "image": "https://file.hovthen.com/config/cn.hutianliang.userscript/tencent-cloud-double11.webp",
+      "href": "https://curl.qcloud.com/RQHMrMsP"
+    }
+  ]
+}

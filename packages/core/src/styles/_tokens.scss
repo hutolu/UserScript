@@ -1,0 +1,8 @@
+// 动效时长与缓动常量（仅剩淡入淡出类过渡与主题切换使用）。
+// 尺寸/颜色一律交给 Vuetify 组件的默认值，这里不再维护。
+
+$dur-fast: 0.16s;
+$dur-base: 0.2s;
+$dur-slow: 0.24s;
+$ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+$ease-in: ease-in;

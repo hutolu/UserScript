@@ -1,0 +1,25 @@
+// Shadow DOM 宿主基建：重置、定位、popover 显隐回退。
+// 宿主是顶层画布（全视口）；400px 虚拟视口由 shell.scss 的 .htl-shell 负责。
+// 不要给宿主或 .htl-shell 加 transform/filter/contain：会让 Vuetify fixed 浮层的包含块偏移。
+
+:host {
+  all: initial;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  font-family: var(--v-font-body, 'Roboto', sans-serif);
+  pointer-events: none;
+}
+
+:host([data-open]),
+:host(:popover-open) {
+  display: block;
+}
+
+:host *,
+:host *::before,
+:host *::after {
+  box-sizing: border-box;
+}

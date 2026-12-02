@@ -1,0 +1,18 @@
+# 系统与编辑器垃圾
+.*/
+AGENTS.md
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+*.tsbuildinfo
+
+# 本地配置
+.env
+.env.*
+
+# 例外：CI 配置与 Git 钩子
+!.github/
+!.husky/
+
+# 成品区已独立到各渠道仓库的 dist 分支，源码仓库不再携带产物
